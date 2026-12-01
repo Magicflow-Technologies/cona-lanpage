@@ -234,7 +234,7 @@ export function validateAndSanitizeParticipanteDTO(raw: Record<string, unknown>)
 
   if (Number.isNaN(birthYear) || birthYear < 1926 || birthYear > 2008) {
     throw new AppError(
-      'El año de nacimiento debe estar entre 1926 y 2008.',
+      'Solo se permiten fechas entre 1926 y 2008.',
       400,
       'INVALID_BIRTHDATE_YEAR'
     );

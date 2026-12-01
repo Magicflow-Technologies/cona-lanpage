@@ -219,7 +219,7 @@ function validateAndSanitizeParticipanteDTO(raw) {
     const birthMonth = Number.parseInt(birthMonthStr, 10);
     const birthDay = Number.parseInt(birthDayStr, 10);
     if (Number.isNaN(birthYear) || birthYear < 1926 || birthYear > 2008) {
-        throw new AppError_1.AppError('El año de nacimiento debe estar entre 1926 y 2008.', 400, 'INVALID_BIRTHDATE_YEAR');
+        throw new AppError_1.AppError('Solo se permiten fechas entre 1926 y 2008.', 400, 'INVALID_BIRTHDATE_YEAR');
     }
     if (Number.isNaN(birthMonth) || birthMonth < 1 || birthMonth > 12) {
         throw new AppError_1.AppError('Selecciona un mes de nacimiento válido.', 400, 'INVALID_BIRTHDATE');

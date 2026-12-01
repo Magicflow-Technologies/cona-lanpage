@@ -263,7 +263,7 @@ export class FormController {
         if (Number.isNaN(year) || year < MIN_BIRTH_YEAR || year > MAX_BIRTH_YEAR) {
             return {
                 valid: false,
-                error: `El año de nacimiento debe estar entre ${MIN_BIRTH_YEAR} y ${MAX_BIRTH_YEAR}.`
+                error: `Solo se permiten fechas entre ${MIN_BIRTH_YEAR} y ${MAX_BIRTH_YEAR}.`
             };
         }
         if (Number.isNaN(month) || month < 1 || month > 12) {
@@ -422,6 +422,10 @@ export class FormController {
             const validateDateOnInteraction = (allowIncompleteYear) => {
                 const val = this.fechaNacimientoInput.value.trim();
                 if (!val) {
+                    if (this.fechaNacimientoInput.validity?.badInput) {
+                        this.setFieldError(this.fechaNacimientoInput, `Solo se permiten fechas entre ${MIN_BIRTH_YEAR} y ${MAX_BIRTH_YEAR}.`);
+                        return;
+                    }
                     this.setFieldError(this.fechaNacimientoInput, '');
                     this.fechaNacimientoInput.classList.remove('is-valid');
                     return;
@@ -938,10 +942,17 @@ export class FormController {
             }
             const fechaNacVal = this.fechaNacimientoInput ? this.fechaNacimientoInput.value.trim() : '';
             if (this.fechaNacimientoInput) {
+                if (!fechaNacVal && this.fechaNacimientoInput.validity?.badInput) {
+                    const errMsg = `Solo se permiten fechas entre ${MIN_BIRTH_YEAR} y ${MAX_BIRTH_YEAR}.`;
+                    this.setFieldError(this.fechaNacimientoInput, errMsg);
+                    this.announce('Fecha de nacimiento inválida', errMsg, true);
+                    this.fechaNacimientoInput.focus();
+                    return;
+                }
                 const birthCheck = this.validateBirthDateValue(fechaNacVal);
                 if (!birthCheck.valid) {
                     const errMsg = birthCheck.error ||
-                        `El año de nacimiento debe estar entre ${MIN_BIRTH_YEAR} y ${MAX_BIRTH_YEAR}.`;
+                        `Solo se permiten fechas entre ${MIN_BIRTH_YEAR} y ${MAX_BIRTH_YEAR}.`;
                     this.setFieldError(this.fechaNacimientoInput, errMsg);
                     this.announce('Fecha de nacimiento inválida', errMsg, true);
                     this.fechaNacimientoInput.focus();
