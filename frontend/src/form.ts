@@ -57,6 +57,11 @@ const LOCAL_UBIGEO_FALLBACK: UbigeoData = {
   ]
 };
 
+const MIN_BIRTH_YEAR = 1926;
+const MAX_BIRTH_YEAR = 2008;
+const MIN_BIRTH_DATE = `${MIN_BIRTH_YEAR}-01-01`;
+const MAX_BIRTH_DATE = `${MAX_BIRTH_YEAR}-12-31`;
+
 export class FormController {
   private readonly form: HTMLFormElement;
   private readonly tipoDocSelect: HTMLSelectElement;
@@ -127,6 +132,10 @@ export class FormController {
     this.apellidosInput = document.getElementById('apellidos') as HTMLInputElement;
     this.nombresInput = document.getElementById('nombres') as HTMLInputElement;
     this.fechaNacimientoInput = document.getElementById('fecha_nacimiento') as HTMLInputElement | null;
+    if (this.fechaNacimientoInput) {
+      this.fechaNacimientoInput.min = MIN_BIRTH_DATE;
+      this.fechaNacimientoInput.max = MAX_BIRTH_DATE;
+    }
     this.celularInput = document.getElementById('celular') as HTMLInputElement;
     this.correoInput = document.getElementById('correo') as HTMLInputElement;
     this.direccionDomInput = (document.getElementById('direccion_domiciliaria') ||
@@ -235,6 +244,42 @@ export class FormController {
       input.classList.add('is-valid');
       input.setAttribute('aria-invalid', 'false');
     }
+  }
+
+  private validateBirthDateValue(rawValue: string): { valid: boolean; error?: string } {
+    const val = rawValue.trim();
+    if (!val) {
+      return { valid: false, error: 'Selecciona tu fecha de nacimiento.' };
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+      return {
+        valid: false,
+        error: `Ingresa una fecha de nacimiento válida (año entre ${MIN_BIRTH_YEAR} y ${MAX_BIRTH_YEAR}).`
+      };
+    }
+
+    const [yearStr, monthStr, dayStr] = val.split('-');
+    const year = Number.parseInt(yearStr, 10);
+    const month = Number.parseInt(monthStr, 10);
+    const day = Number.parseInt(dayStr, 10);
+
+    if (Number.isNaN(year) || year < MIN_BIRTH_YEAR || year > MAX_BIRTH_YEAR) {
+      return {
+        valid: false,
+        error: `El año de nacimiento debe estar entre ${MIN_BIRTH_YEAR} y ${MAX_BIRTH_YEAR}.`
+      };
+    }
+
+    if (Number.isNaN(month) || month < 1 || month > 12) {
+      return { valid: false, error: 'Selecciona un mes de nacimiento válido.' };
+    }
+
+    const maxDays = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    if (Number.isNaN(day) || day < 1 || day > maxDays) {
+      return { valid: false, error: 'La fecha de nacimiento ingresada no existe en el calendario.' };
+    }
+
+    return { valid: true };
   }
 
   private initDocumentTypeSwitch(): void {
@@ -412,6 +457,29 @@ export class FormController {
         this.celularInput.value = this.celularInput.value.replace(/\D/g, '');
         this.setFieldError(this.celularInput, '');
       });
+    }
+
+    if (this.fechaNacimientoInput) {
+      const validateDateOnInteraction = (allowIncompleteYear: boolean): void => {
+        const val = this.fechaNacimientoInput!.value.trim();
+        if (!val) {
+          this.setFieldError(this.fechaNacimientoInput!, '');
+          this.fechaNacimientoInput!.classList.remove('is-valid');
+          return;
+        }
+        if (allowIncompleteYear && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
+          const parsedYear = Number.parseInt(val.slice(0, 4), 10);
+          if (parsedYear < 1000) {
+            return;
+          }
+        }
+        const check = this.validateBirthDateValue(val);
+        this.setFieldError(this.fechaNacimientoInput!, check.valid ? '' : check.error || '');
+      };
+
+      this.fechaNacimientoInput.addEventListener('input', () => validateDateOnInteraction(true));
+      this.fechaNacimientoInput.addEventListener('change', () => validateDateOnInteraction(false));
+      this.fechaNacimientoInput.addEventListener('blur', () => validateDateOnInteraction(false));
     }
 
     if (this.rucEmpleadorInput) {
@@ -1002,11 +1070,18 @@ export class FormController {
       }
 
       const fechaNacVal = this.fechaNacimientoInput ? this.fechaNacimientoInput.value.trim() : '';
-      if (this.fechaNacimientoInput && !fechaNacVal) {
-        this.setFieldError(this.fechaNacimientoInput, 'Selecciona tu fecha de nacimiento.');
-        this.announce('Fecha requerida', 'Selecciona tu fecha de nacimiento.', true);
-        this.fechaNacimientoInput.focus();
-        return;
+      if (this.fechaNacimientoInput) {
+        const birthCheck = this.validateBirthDateValue(fechaNacVal);
+        if (!birthCheck.valid) {
+          const errMsg =
+            birthCheck.error ||
+            `El año de nacimiento debe estar entre ${MIN_BIRTH_YEAR} y ${MAX_BIRTH_YEAR}.`;
+          this.setFieldError(this.fechaNacimientoInput, errMsg);
+          this.announce('Fecha de nacimiento inválida', errMsg, true);
+          this.fechaNacimientoInput.focus();
+          return;
+        }
+        this.setFieldError(this.fechaNacimientoInput, '');
       }
 
       const celularVal = this.celularInput.value.trim().replace(/\D/g, '');

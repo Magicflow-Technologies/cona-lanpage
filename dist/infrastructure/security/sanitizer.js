@@ -209,15 +209,24 @@ function validateAndSanitizeParticipanteDTO(raw) {
     if (apellidos.length < 2) {
         throw new AppError_1.AppError('Ingresa tus apellidos (mínimo 2 caracteres).', 400, 'INVALID_LASTNAME');
     }
-    // Fecha de nacimiento (AAAA-MM-DD)
-    let fecha_nacimiento = String(raw.fecha_nacimiento ?? '').trim();
-    if (!fecha_nacimiento) {
-        fecha_nacimiento = '1990-01-01'; // Fallback prudente para retrocompatibilidad
+    // Fecha de nacimiento (AAAA-MM-DD, obligatoria, año entre 1926 y 2008 y fecha real de calendario)
+    const fecha_nacimiento = String(raw.fecha_nacimiento ?? '').trim();
+    if (!fecha_nacimiento || !/^\d{4}-\d{2}-\d{2}$/.test(fecha_nacimiento)) {
+        throw new AppError_1.AppError('Ingresa una fecha de nacimiento válida (día, mes y año entre 1926 y 2008).', 400, 'INVALID_BIRTHDATE');
     }
-    else {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha_nacimiento)) {
-            throw new AppError_1.AppError('Ingresa una fecha de nacimiento válida (AAAA-MM-DD).', 400, 'INVALID_BIRTHDATE');
-        }
+    const [birthYearStr, birthMonthStr, birthDayStr] = fecha_nacimiento.split('-');
+    const birthYear = Number.parseInt(birthYearStr, 10);
+    const birthMonth = Number.parseInt(birthMonthStr, 10);
+    const birthDay = Number.parseInt(birthDayStr, 10);
+    if (Number.isNaN(birthYear) || birthYear < 1926 || birthYear > 2008) {
+        throw new AppError_1.AppError('El año de nacimiento debe estar entre 1926 y 2008.', 400, 'INVALID_BIRTHDATE_YEAR');
+    }
+    if (Number.isNaN(birthMonth) || birthMonth < 1 || birthMonth > 12) {
+        throw new AppError_1.AppError('Selecciona un mes de nacimiento válido.', 400, 'INVALID_BIRTHDATE');
+    }
+    const maxDayOfMonth = new Date(Date.UTC(birthYear, birthMonth, 0)).getUTCDate();
+    if (Number.isNaN(birthDay) || birthDay < 1 || birthDay > maxDayOfMonth) {
+        throw new AppError_1.AppError(`El día ingresado no es válido para el mes seleccionado (máximo ${maxDayOfMonth} días).`, 400, 'INVALID_BIRTHDATE');
     }
     // 3. Contacto y Residencia
     const celular = String(raw.celular ?? '')

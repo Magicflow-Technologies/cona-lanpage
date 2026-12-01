@@ -14,7 +14,7 @@
     gtag('js', new Date());
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=20261119_01" />
+  <link rel="stylesheet" href="styles.css?v=20261201_01" />
 </head>
 <body>
   <div class="ambient" aria-hidden="true" id="ambient"></div>
@@ -132,8 +132,15 @@
               <!-- Fila 3 (2 columnas): Fecha de nacimiento y Teléfono celular -->
               <div class="field">
                 <label for="fecha_nacimiento">Fecha de nacimiento <span class="req">*</span></label>
-                <input id="fecha_nacimiento" name="fecha_nacimiento" type="date" required />
-                <small class="hint">El selector del dispositivo permite elegir rápidamente año, mes y día.</small>
+                <input
+                  id="fecha_nacimiento"
+                  name="fecha_nacimiento"
+                  type="date"
+                  min="1926-01-01"
+                  max="2008-12-31"
+                  required
+                />
+                <small class="hint">Solo se permiten fechas entre 1926 y 2008.</small>
               </div>
               <div class="field">
                 <label for="celular">Teléfono celular <span class="req">*</span></label>
@@ -507,6 +514,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"><strong id="toastTitle"></strong><span id="toastText"></span></div>
 
-  <script type="module" src="dist/main.js?v=20261119_01"></script>
+  <script type="module" src="dist/main.js?v=20261201_01"></script>
 </body>
 </html>
