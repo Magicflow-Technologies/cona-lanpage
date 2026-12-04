@@ -14,7 +14,7 @@
     gtag('js', new Date());
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=20261201_01" />
+  <link rel="stylesheet" href="styles.css?v=20261204_01" />
 </head>
 <body>
   <div class="ambient" aria-hidden="true" id="ambient"></div>
@@ -130,16 +130,29 @@
               </div>
 
               <!-- Fila 3 (2 columnas): Fecha de nacimiento y Teléfono celular -->
-              <div class="field">
-                <label for="fecha_nacimiento">Fecha de nacimiento <span class="req">*</span></label>
-                <input
-                  id="fecha_nacimiento"
-                  name="fecha_nacimiento"
-                  type="date"
-                  min="1926-01-01"
-                  max="2008-12-31"
-                  required
-                />
+              <div class="field" id="fechaNacimientoField">
+                <label for="dobTriggerBtn" id="dobLabel">Fecha de nacimiento <span class="req">*</span></label>
+                <button
+                  id="dobTriggerBtn"
+                  class="dob-trigger"
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-controls="dobModalOverlay"
+                  aria-expanded="false"
+                >
+                  <span class="dob-trigger-text is-placeholder" id="dobTriggerText">Toca aquí para elegir tu fecha</span>
+                  <span class="dob-trigger-pill" id="dobTriggerPill">
+                    <svg class="dob-trigger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span id="dobTriggerAction">Iniciar</span>
+                  </span>
+                </button>
+                <input id="fecha_nacimiento" name="fecha_nacimiento" type="hidden" value="" required />
+                <small class="hint">Al tocar, te guiará en 3 pasos grandes (Día → Mes → Año).</small>
               </div>
               <div class="field">
                 <label for="celular">Teléfono celular <span class="req">*</span></label>
@@ -511,8 +524,56 @@
     </div>
   </div>
 
+  <!-- Modal / Bottom Sheet: Selector guiado de fecha de nacimiento -->
+  <div
+    class="dob-modal-overlay"
+    id="dobModalOverlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="dobModalTitle"
+    hidden
+  >
+    <div class="dob-modal-sheet" id="dobModalSheet">
+      <!-- 1. Cabecera superior -->
+      <div class="dob-modal-header">
+        <div class="dob-steps-nav" role="tablist" aria-label="Pasos para elegir fecha de nacimiento">
+          <button type="button" class="dob-step-pill is-active" id="dobStepPill1" data-step="1">1. Día</button>
+          <span class="dob-step-sep" aria-hidden="true">›</span>
+          <button type="button" class="dob-step-pill" id="dobStepPill2" data-step="2" disabled>2. Mes</button>
+          <span class="dob-step-sep" aria-hidden="true">›</span>
+          <button type="button" class="dob-step-pill" id="dobStepPill3" data-step="3" disabled>3. Año</button>
+        </div>
+        <button
+          type="button"
+          class="dob-modal-close"
+          id="dobModalCloseBtn"
+          aria-label="Cerrar selector de fecha"
+        >✕</button>
+      </div>
+
+      <!-- 2. Barra de vista previa en vivo -->
+      <div class="dob-preview-bar" aria-live="polite">
+        <span class="dob-preview-label">Fecha elegida:</span>
+        <strong class="dob-preview-value" id="dobPreviewValue">Aún sin completar</strong>
+      </div>
+
+      <!-- 3. Cuerpo con scroll interno -->
+      <div class="dob-modal-body" id="dobModalBody">
+        <h3 class="dob-modal-title" id="dobModalTitle">Paso 1: ¿Qué DÍA naciste?</h3>
+        <p class="dob-modal-subtitle" id="dobModalSubtitle">Toca el número del día en que naciste (del 1 al 31).</p>
+        <div class="dob-modal-content" id="dobModalContent"></div>
+      </div>
+
+      <!-- 4. Pie del modal (visible en pasos 1, 2 y 3; oculto en paso 4) -->
+      <div class="dob-modal-footer" id="dobModalFooter">
+        <button type="button" class="dob-footer-back" id="dobBackBtn" hidden>← Paso anterior</button>
+        <button type="button" class="dob-footer-cancel" id="dobCancelBtn">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"><strong id="toastTitle"></strong><span id="toastText"></span></div>
 
-  <script type="module" src="dist/main.js?v=20261203_01"></script>
+  <script type="module" src="dist/main.js?v=20261204_01"></script>
 </body>
 </html>

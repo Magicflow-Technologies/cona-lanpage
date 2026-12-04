@@ -1,4 +1,5 @@
 import { detectClientOrigin } from './deviceDetector.js';
+import { DobStepPicker } from './dobPicker.js';
 const RFC_EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 const UBIGEO_CSV = 'https://raw.githubusercontent.com/Rodasluis/Peru-maps/main/salida/ubigeos_2026.csv';
 const UBIGEO_FALLBACK = {
@@ -37,8 +38,6 @@ const LOCAL_UBIGEO_FALLBACK = {
 };
 const MIN_BIRTH_YEAR = 1926;
 const MAX_BIRTH_YEAR = 2008;
-const MIN_BIRTH_DATE = `${MIN_BIRTH_YEAR}-01-01`;
-const MAX_BIRTH_DATE = `${MAX_BIRTH_YEAR}-12-31`;
 const MAX_EMPLOYER_LENGTH = 50;
 const EMPLOYER_ALLOWED_REGEX = /^[A-Za-z0-9ÁÉÍÓÚáéíóúÑñÜü\s.\-&,/]+$/;
 export class FormController {
@@ -141,10 +140,14 @@ export class FormController {
         this.apellidosInput = document.getElementById('apellidos');
         this.nombresInput = document.getElementById('nombres');
         this.fechaNacimientoInput = document.getElementById('fecha_nacimiento');
-        if (this.fechaNacimientoInput) {
-            this.fechaNacimientoInput.min = MIN_BIRTH_DATE;
-            this.fechaNacimientoInput.max = MAX_BIRTH_DATE;
-        }
+        this.dobPicker = new DobStepPicker({
+            onConfirm: () => {
+                const trigger = this.dobPicker.getTriggerButton();
+                if (trigger) {
+                    this.setFieldError(trigger, '');
+                }
+            }
+        });
         this.celularInput = document.getElementById('celular');
         this.correoInput = document.getElementById('correo');
         this.direccionDomInput = (document.getElementById('direccion_domiciliaria') ||
@@ -419,31 +422,6 @@ export class FormController {
                 this.celularInput.value = this.celularInput.value.replace(/\D/g, '');
                 this.setFieldError(this.celularInput, '');
             });
-        }
-        if (this.fechaNacimientoInput) {
-            const validateDateOnInteraction = (allowIncompleteYear) => {
-                const val = this.fechaNacimientoInput.value.trim();
-                if (!val) {
-                    if (this.fechaNacimientoInput.validity?.badInput) {
-                        this.setFieldError(this.fechaNacimientoInput, `Solo se permiten fechas entre ${MIN_BIRTH_YEAR} y ${MAX_BIRTH_YEAR}.`);
-                        return;
-                    }
-                    this.setFieldError(this.fechaNacimientoInput, '');
-                    this.fechaNacimientoInput.classList.remove('is-valid');
-                    return;
-                }
-                if (allowIncompleteYear && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
-                    const parsedYear = Number.parseInt(val.slice(0, 4), 10);
-                    if (parsedYear < 1000) {
-                        return;
-                    }
-                }
-                const check = this.validateBirthDateValue(val);
-                this.setFieldError(this.fechaNacimientoInput, check.valid ? '' : check.error || '');
-            };
-            this.fechaNacimientoInput.addEventListener('input', () => validateDateOnInteraction(true));
-            this.fechaNacimientoInput.addEventListener('change', () => validateDateOnInteraction(false));
-            this.fechaNacimientoInput.addEventListener('blur', () => validateDateOnInteraction(false));
         }
         if (this.rucEmpleadorInput) {
             this.rucEmpleadorInput.addEventListener('input', () => {
@@ -953,25 +931,19 @@ export class FormController {
                 this.numDocInput.focus();
                 return;
             }
-            const fechaNacVal = this.fechaNacimientoInput ? this.fechaNacimientoInput.value.trim() : '';
-            if (this.fechaNacimientoInput) {
-                if (!fechaNacVal && this.fechaNacimientoInput.validity?.badInput) {
-                    const errMsg = `Solo se permiten fechas entre ${MIN_BIRTH_YEAR} y ${MAX_BIRTH_YEAR}.`;
-                    this.setFieldError(this.fechaNacimientoInput, errMsg);
-                    this.announce('Fecha de nacimiento inválida', errMsg, true);
-                    this.fechaNacimientoInput.focus();
-                    return;
-                }
+            const fechaNacVal = this.dobPicker.getValue();
+            const dobTarget = this.dobPicker.getTriggerButton() || this.fechaNacimientoInput;
+            if (dobTarget) {
                 const birthCheck = this.validateBirthDateValue(fechaNacVal);
                 if (!birthCheck.valid) {
                     const errMsg = birthCheck.error ||
                         `Solo se permiten fechas entre ${MIN_BIRTH_YEAR} y ${MAX_BIRTH_YEAR}.`;
-                    this.setFieldError(this.fechaNacimientoInput, errMsg);
-                    this.announce('Fecha de nacimiento inválida', errMsg, true);
-                    this.fechaNacimientoInput.focus();
+                    this.setFieldError(dobTarget, errMsg);
+                    this.announce('Fecha de nacimiento requerida', errMsg, true);
+                    dobTarget.focus();
                     return;
                 }
-                this.setFieldError(this.fechaNacimientoInput, '');
+                this.setFieldError(dobTarget, '');
             }
             const celularVal = this.celularInput.value.trim().replace(/\D/g, '');
             if (celularVal.length !== 9) {
@@ -1156,6 +1128,7 @@ export class FormController {
         if (this.form) {
             this.form.reset();
         }
+        this.dobPicker.reset();
         if (this.tipoDocSelect) {
             this.tipoDocSelect.value = 'DNI';
             this.updateDocumentRules();
