@@ -265,13 +265,20 @@ function validateAndSanitizeParticipanteDTO(raw) {
     const trabaja_en_obra = raw.trabaja_en_obra !== undefined
         ? parseBooleanField(raw.trabaja_en_obra)
         : true;
-    const rawRuc = String(raw.ruc_empleador ?? raw.ruc_empresa ?? '')
-        .replace(/\D/g, '')
-        .trim();
-    if (!rawRuc || !/^[0-9]{11}$/.test(rawRuc)) {
-        throw new AppError_1.AppError('El RUC del último empleador es obligatorio y debe tener exactamente 11 dígitos numéricos.', 400, 'INVALID_RUC');
+    const rawEmployer = String(raw.ruc_empleador ?? raw.ruc_empresa ?? '')
+        .replace(/[\u0000-\u001F\u007F]/g, '')
+        .trim()
+        .replace(/\s+/g, ' ');
+    if (!rawEmployer) {
+        throw new AppError_1.AppError('El RUC o nombre del último empleador es obligatorio.', 400, 'INVALID_RUC');
     }
-    const ruc_empleador = rawRuc;
+    if (rawEmployer.length < 2 || rawEmployer.length > 50) {
+        throw new AppError_1.AppError('El RUC o nombre del último empleador debe tener entre 2 y 50 caracteres.', 400, 'INVALID_RUC');
+    }
+    if (!/^[A-Za-z0-9ÁÉÍÓÚáéíóúÑñÜü\s.\-&,/]+$/.test(rawEmployer)) {
+        throw new AppError_1.AppError('El RUC o nombre del último empleador solo puede contener caracteres alfanuméricos y espacios.', 400, 'INVALID_RUC');
+    }
+    const ruc_empleador = escapeHtml(rawEmployer);
     const no_conoce_ruc = false;
     const nombre_proyecto = sanitizeString(raw.nombre_proyecto, 150);
     if (!nombre_proyecto) {

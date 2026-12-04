@@ -208,10 +208,10 @@
                 <input type="hidden" id="especialidad" name="especialidad" />
               </div>
 
-              <!-- Fila 2 (2 columnas): RUC del último empleador y Nombre del proyecto u obra -->
+              <!-- Fila 2 (2 columnas): RUC o nombre del último empleador y Nombre del proyecto u obra -->
               <div class="field">
-                <label for="ruc_empleador" id="rucLabel">RUC del último empleador <span class="req" id="rucReq">*</span></label>
-                <input id="ruc_empleador" name="ruc_empleador" type="text" inputmode="numeric" autocomplete="off" maxlength="11" pattern="[0-9]{11}" placeholder="11 dígitos" required />
+                <label for="ruc_empleador" id="rucLabel">RUC o nombre del último empleador <span class="req" id="rucReq">*</span></label>
+                <input id="ruc_empleador" name="ruc_empleador" type="text" autocomplete="organization" maxlength="50" placeholder="Ej. 20123456789 o Constructora SAC" required />
                 <input type="hidden" id="ruc_empresa" name="ruc_empresa" />
               </div>
               <div class="field">
@@ -513,6 +513,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"><strong id="toastTitle"></strong><span id="toastText"></span></div>
 
-  <script type="module" src="dist/main.js?v=20261201_02"></script>
+  <script type="module" src="dist/main.js?v=20261203_01"></script>
 </body>
 </html>

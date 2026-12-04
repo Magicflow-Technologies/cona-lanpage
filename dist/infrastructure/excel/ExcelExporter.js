@@ -34,7 +34,7 @@ class ExcelExporter {
             'Ubigeo',
             'Categoría Laboral',
             'Especialidad Laboral',
-            'RUC del Último Empleador',
+            'RUC o Nombre del Último Empleador',
             'Nombre de Proyecto u Obra',
             'N.º Hijos Menores',
             'Detalle Hijos (Edad / Sexo)',

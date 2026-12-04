@@ -39,6 +39,8 @@ const MIN_BIRTH_YEAR = 1926;
 const MAX_BIRTH_YEAR = 2008;
 const MIN_BIRTH_DATE = `${MIN_BIRTH_YEAR}-01-01`;
 const MAX_BIRTH_DATE = `${MAX_BIRTH_YEAR}-12-31`;
+const MAX_EMPLOYER_LENGTH = 50;
+const EMPLOYER_ALLOWED_REGEX = /^[A-Za-z0-9ÁÉÍÓÚáéíóúÑñÜü\s.\-&,/]+$/;
 export class FormController {
     constructor(apiEndpoint = '/api/participantes') {
         this.apiEndpoint = apiEndpoint;
@@ -445,8 +447,16 @@ export class FormController {
         }
         if (this.rucEmpleadorInput) {
             this.rucEmpleadorInput.addEventListener('input', () => {
-                this.rucEmpleadorInput.value = this.rucEmpleadorInput.value.replace(/\D/g, '');
-                this.setFieldError(this.rucEmpleadorInput, '');
+                if (this.rucEmpleadorInput.value.length > MAX_EMPLOYER_LENGTH) {
+                    this.rucEmpleadorInput.value = this.rucEmpleadorInput.value.slice(0, MAX_EMPLOYER_LENGTH);
+                }
+                const val = this.rucEmpleadorInput.value.trim();
+                if (val && !EMPLOYER_ALLOWED_REGEX.test(val)) {
+                    this.setFieldError(this.rucEmpleadorInput, 'Solo se permiten caracteres alfanuméricos y espacios (máx. 50 caracteres).');
+                }
+                else {
+                    this.setFieldError(this.rucEmpleadorInput, '');
+                }
             });
         }
         [this.apellidosInput, this.nombresInput, this.direccionDomInput].forEach((el) => {
@@ -474,10 +484,13 @@ export class FormController {
             this.rucEmpleadorInput.addEventListener('blur', () => {
                 const val = this.rucEmpleadorInput.value.trim();
                 if (!val) {
-                    this.setFieldError(this.rucEmpleadorInput, 'El RUC del último empleador es obligatorio.');
+                    this.setFieldError(this.rucEmpleadorInput, 'El RUC o nombre del último empleador es obligatorio.');
                 }
-                else if (!/^[0-9]{11}$/.test(val)) {
-                    this.setFieldError(this.rucEmpleadorInput, 'El RUC del último empleador debe tener exactamente 11 dígitos numéricos.');
+                else if (val.length < 2 || val.length > MAX_EMPLOYER_LENGTH) {
+                    this.setFieldError(this.rucEmpleadorInput, `Ingresa entre 2 y ${MAX_EMPLOYER_LENGTH} caracteres.`);
+                }
+                else if (!EMPLOYER_ALLOWED_REGEX.test(val)) {
+                    this.setFieldError(this.rucEmpleadorInput, 'Solo se permiten caracteres alfanuméricos y espacios (máx. 50 caracteres).');
                 }
                 else {
                     this.setFieldError(this.rucEmpleadorInput, '');
@@ -986,14 +999,24 @@ export class FormController {
                 this.especialidadLabInput.focus();
                 return;
             }
-            const rucRaw = this.rucEmpleadorInput ? this.rucEmpleadorInput.value.trim().replace(/\D/g, '') : '';
+            const rucRaw = this.rucEmpleadorInput
+                ? this.rucEmpleadorInput.value.trim().replace(/\s+/g, ' ')
+                : '';
             const nombreProyectoVal = this.nombreProyectoInput ? this.nombreProyectoInput.value.trim() : '';
-            if (rucRaw.length !== 11) {
+            if (!rucRaw ||
+                rucRaw.length < 2 ||
+                rucRaw.length > MAX_EMPLOYER_LENGTH ||
+                !EMPLOYER_ALLOWED_REGEX.test(rucRaw)) {
+                const errMsg = !rucRaw
+                    ? 'El RUC o nombre del último empleador es obligatorio.'
+                    : rucRaw.length > MAX_EMPLOYER_LENGTH
+                        ? `El RUC o nombre del último empleador no puede superar los ${MAX_EMPLOYER_LENGTH} caracteres.`
+                        : 'Ingresa un RUC o nombre de empleador válido (alfanumérico, de 2 a 50 caracteres).';
                 if (this.rucEmpleadorInput) {
-                    this.setFieldError(this.rucEmpleadorInput, 'El RUC del último empleador debe tener exactamente 11 dígitos numéricos.');
+                    this.setFieldError(this.rucEmpleadorInput, errMsg);
                     this.rucEmpleadorInput.focus();
                 }
-                this.announce('RUC inválido', 'Ingresa los 11 dígitos numéricos del RUC del último empleador.', true);
+                this.announce('Empleador inválido', errMsg, true);
                 return;
             }
             if (!nombreProyectoVal) {
